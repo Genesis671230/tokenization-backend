@@ -41,7 +41,6 @@ const adminRegister = async (req, res) => {
 const upload = multer({
   storage: multer.diskStorage({
     destination: function (req, file, cb) {
-      console.log("file: ", file);
       const uploadDir = "uploads/User/UserDocuments";
       fs.mkdirSync(uploadDir, { recursive: true });
       cb(null, uploadDir);
@@ -85,16 +84,13 @@ const register = async (req, res) => {
     // Check if user exists
 
     const totalUsers = await User.countDocuments();
-    console.log(totalUsers);
     if(employeeId==""){
       employeeId = `EMP-${totalUsers + 1}`;
     }
-    console.log(employeeId);
     const existingUser = await User.findOne({ 
       $or: [{ email }, { employeeId }] 
     });
 
-    console.log(existingUser);
 
     if (existingUser) {
       return res.status(400).json({ 
@@ -223,7 +219,6 @@ const login = async (req, res) => {
 
     // Compare the provided password with the hashed password
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    console.log(isPasswordValid,password,user.password);
     if (!isPasswordValid) {
       return res.status(401).json({ 
         error: "Invalid email or password" 
@@ -358,16 +353,13 @@ const createUser = async (req, res) => {
 
     let employeeIdNew="";
     const totalUsers = await User.countDocuments();
-    console.log(totalUsers);
     if(employeeId==""){
       employeeIdNew = `EMP-${totalUsers + 1}`;
     }
-    console.log(employeeIdNew);
     const existingUser = await User.findOne({ 
       $or: [{ email }, { employeeId:employeeIdNew }] 
     });
 
-    console.log(existingUser);
 
     if (existingUser) {
       return res.status(400).json({ 
@@ -439,7 +431,6 @@ const getUsers = async (req, res) => {
     const users = await User.find()
       // .select('-password')
       // .lean();
-console.log(users);
     // Get entry counts for each user
     const usersWithStats = await Promise.all(users.map(async (user) => {
       const entryCount = await ServiceEntryData.countDocuments({ customerId: user._id });

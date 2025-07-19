@@ -1,0 +1,118 @@
+[
+  {
+    "applicationId": "APP_1752576931787_pdu1vb9mb",
+    "submittedAt": "2025-07-15T10:55:31.787Z",
+    "submittedBy": "0xd2e33b6acde32e80e6553270c349c9bc8e45acf0",
+    "status": "PENDING_REVIEW",
+    "tokenData": {
+      "name": "Sabrina",
+      "symbol": "SHT",
+      "type": "Debt",
+      "currency": "USD",
+      "network": "Sepolia",
+      "totalSupply": 1000000,
+      "decimals": 18,
+      "tokenPrice": "1",
+      "description": "",
+      "status": "UNDER_REVIEW"
+    },
+    "assetData": {
+      "name": "Sabrina",
+      "type": "real_estate",
+      "location": "Dubai, UAE",
+      "ownerId": "0xd2e33b6acde32e80e6553270c349c9bc8e45acf0",
+      "documents": [],
+      "description": "",
+      "status": "UNDER_REVIEW_ASSET_EVALUATION",
+      "evaluationNotes": "",
+      "documentsVerified": false
+    },
+    "spvData": {
+      "jurisdiction": "ADGM",
+      "directorId": "0x103B77E5c96176cfA294564fb72F918cAf2ae661",
+      "status": "UNDER_PROCESS",
+      "registrationNotes": "",
+      "complianceVerified": false
+    },
+    "compliance": {
+      "claims": [
+        {
+          "name": "KYC",
+          "issuer": "Onfido KYC",
+          "contract": "0xE2411b687F742b73e1690013E40889a6CbAB646F"
+        }
+      ],
+      "modules": {},
+      "kycVerified": false,
+      "amlVerified": false
+    },
+    "backOfficeNotes": "",
+    "reviewHistory": [
+      {
+        "timestamp": "2025-07-15T10:55:31.787Z",
+        "action": "APPLICATION_SUBMITTED",
+        "notes": "Application submitted for review",
+        "reviewer": "SYSTEM"
+      }
+    ],
+    "deploymentData": null
+  },
+  {
+    "applicationId": "APP_1752578623414_etce7x7nc",
+    "submittedAt": "2025-07-15T11:23:43.415Z",
+    "submittedBy": "0xd2e33b6acde32e80e6553270c349c9bc8e45acf0",
+    "status": "PENDING_REVIEW",
+    "tokenData": {
+      "name": "Sabrina",
+      "symbol": "RGT",
+      "type": "Debt",
+      "currency": "USD",
+      "network": "Sepolia",
+      "totalSupply": 1000000,
+      "decimals": 18,
+      "tokenPrice": "1",
+      "description": "",
+      "status": "UNDER_REVIEW"
+    },
+    "assetData": {
+      "name": "Jumeirah",
+      "type": "real_estate",
+      "location": "Dubai, UAE",
+      "ownerId": "0xd2e33b6acde32e80e6553270c349c9bc8e45acf0",
+      "documents": [],
+      "description": "",
+      "status": "UNDER_REVIEW_ASSET_EVALUATION",
+      "evaluationNotes": "",
+      "documentsVerified": false
+    },
+    "spvData": {
+      "jurisdiction": "ADGM",
+      "directorId": "0x103B77E5c96176cfA294564fb72F918cAf2ae661",
+      "status": "UNDER_PROCESS",
+      "registrationNotes": "",
+      "complianceVerified": false
+    },
+    "compliance": {
+      "claims": [
+        {
+          "name": "KYC",
+          "issuer": "Onfido KYC",
+          "contract": "0xE2411b687F742b73e1690013E40889a6CbAB646F"
+        }
+      ],
+      "modules": {},
+      "kycVerified": false,
+      "amlVerified": false
+    },
+    "backOfficeNotes": "",
+    "reviewHistory": [
+      {
+        "timestamp": "2025-07-15T11:23:43.415Z",
+        "action": "APPLICATION_SUBMITTED",
+        "notes": "Application submitted for review",
+        "reviewer": "SYSTEM"
+      }
+    ],
+    "deploymentData": null
+  }
+]

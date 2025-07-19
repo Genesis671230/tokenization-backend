@@ -117,7 +117,6 @@ exports.createServiceEntry = async (req, res) => {
         userAgent: req.get('user-agent')
       }
     });
-    console.log(entry,"our service");
 
     const customerEntry = await User.findOne({_id: customerId});
 
@@ -195,7 +194,6 @@ exports.getUserEntries = async (req, res) => {
           ServiceEntryData.countDocuments(query)
         ]);
   
-      console.log(entries, "entries");
   
       res.json({
           entries,
@@ -219,7 +217,6 @@ exports.getUserEntries = async (req, res) => {
         ServiceEntryData.find(query),
         ServiceEntryData.countDocuments(query)
       ]);
-      console.log(entries, "entries");
       res.json({ entries,total });
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch total entries' });
@@ -247,7 +244,6 @@ exports.getEntryStats = async (req, res) => {
       },
       { $sort: { '_id.serviceId': 1, '_id.status': 1 } }
     ]);
-    console.log(stats,"stats");
     res.json(stats);
   } catch (error) {
     console.error('Get stats error:', error);

@@ -9,9 +9,10 @@ const fs = require("fs");
 const path = require("path");
 const { sendWhatsappMessage } = require("./utills/whatsAppMessage");
 const { sendMail } = require("./utills/sendGridEmail");
-
+const kycRoutes = require('./routes/kyc');
 const serviceRoutes = require('./routes/serviceRoutes');
-
+const drivingLicenseRoutes = require('./routes/drivingLicenseRoutes');
+const tokenRoutes = require('./routes/tokenRoutes');
 //Setup Express App
 const app = express();
 // Middleware
@@ -23,13 +24,12 @@ app.use(bodyParser.json());
 //   "https://reignestatescrm.site"
 // ];
 
-const allowedOrigins = ["http://localhost:3000","http://localhost:3001"];
+const allowedOrigins = ["http://localhost:5173","http://localhost:5174","https://zephrex.com"];
 
 const corsOptions = {
   origin: function (origin, callback) {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
-    console.log(origin,"tjhis is origin")
 
     if (allowedOrigins.includes(origin)) {
       callback(null, true); // Allow the request if the origin is in the allowed list
@@ -40,9 +40,7 @@ const corsOptions = {
   credentials: true, // Optional: Set to true if you need to send cookies or auth headers with the request
 };
 
-app.use(cors({
-  origin: "http://localhost:3000",
-}));
+app.use(cors(corsOptions));b
 
 //API Routes
 // app.use("/public", express.static("uploads"));
@@ -56,15 +54,17 @@ app.use(
   },
   route
 );
+app.use('/api/v1/kyc', kycRoutes);
+app.use('/api/v1/token', tokenRoutes);
+
 app.use("/api/sendWhatsappMessage", (req, res) => {
-  console.log("Request body: ", req.body);
   sendWhatsappMessage(req.body);
   res.send("Message is sent");
 });
 
 // Routes
 app.use('/api/services', serviceRoutes);
-
+app.use('/api/driving-license', drivingLicenseRoutes);
 app.get("/", async (req, res) => {
   res.send("Welcome to my world...");
 
