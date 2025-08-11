@@ -16,20 +16,20 @@ async function signClaim(
             uri: 'https://example.com'
         };
 
-        claimForUser.signature = await claimissuerdata.signMessage(
-            ethers.getBytes(
-                ethers.keccak256(
-                    ethers.AbiCoder.defaultAbiCoder().encode(
-                        ['address', 'uint256', 'bytes'],
-                        [
-                            claimForUser.identity,
-                            claimForUser.topic,
-                            claimForUser.data
-                        ]
+            claimForUser.signature = await claimissuerdata.signMessage(
+                ethers.getBytes(
+                    ethers.keccak256(
+                        ethers.AbiCoder.defaultAbiCoder().encode(
+                            ['address', 'uint256', 'bytes'],
+                            [
+                                claimForUser.identity,
+                                claimForUser.topic,
+                                claimForUser.data
+                            ]
+                        )
                     )
                 )
-            )
-        );
+            );
         console.log(
             `[✓ 26] Claim for User & ClaimSignature has been configured`
         );

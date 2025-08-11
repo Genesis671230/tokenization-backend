@@ -12,6 +12,7 @@ const accounts = [
   process.env.USER1,
   process.env.USER2,
   process.env.USER3,
+  process.env.CLAIMISSUER2,
 ].filter((key) => key !== undefined); // Filter out undefined keys;
 const sepoliaProjectId = process.env.SEPOLIA_ProjectId;
 console.log("account:::", accounts);
@@ -76,7 +77,7 @@ module.exports = {
       accounts: accounts,
     },
     sepolia: {
-      url: `https://sepolia.infura.io/v3/${sepoliaProjectId}`,
+      url: `https://eth-sepolia.g.alchemy.com/v2/NAR07p3fjDxxSkZMETZmz`,
       accounts: accounts,
     },
   },

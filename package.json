@@ -8,6 +8,7 @@
     "npm": "9.1.3"
   },
   "scripts": {
+    "deploy-all": "npx hardhat run scripts/STSuite/DeployIdentityFactory.js --network sepolia && npx hardhat run scripts/STSuite/DeployTrexLogicSuite.js --network sepolia && npx hardhat run scripts/STSuite/deployImplementationAuthority.js --network sepolia && npx hardhat run scripts/STSuite/proxyImplementationContracts.js --network sepolia",
     "start": "node index.js",
     "dev": "nodemon index.js",
     "build": "webpack",

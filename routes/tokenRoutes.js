@@ -15,7 +15,8 @@ router.use(speedLimiter);
 
 // GET operations with blockchain limiter
 router.get('/getToken', blockchainLimiter, tokenController.getToken);
-router.get('/getAllTokens', blockchainLimiter, tokenController.getAllTokens);
+router.get('/getTokenDetails/:tokenAddress', blockchainLimiter, tokenController.getTokenDetails);
+router.get('/getAllTokens', tokenController.getAllTokens);
 router.get('/getTokenById/:id', blockchainLimiter, tokenController.getTokenById);
 router.get('/getTokensByOwner/:ownerAddress', blockchainLimiter, tokenController.getTokensByOwner);
 router.get('/getTokenAnalytics/:id', blockchainLimiter, tokenController.getTokenAnalytics);

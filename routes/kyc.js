@@ -10,7 +10,11 @@ const {
   updateKYCStatus,
   deleteKYC,
   getKYCStats,
-  getIdentityStatus
+  getIdentityStatus,
+  getOnChainIdDetails,
+  checkTokenEligibility,
+  createOnChainId,
+  addTrustedIssuerKeyToIdentity,
 } = require('../controllers/kyc/Kyc');
 const { PinataSDK } = require('pinata');
 require('dotenv').config();
@@ -63,8 +67,15 @@ router.get('/presigned_url', async (req, res) => {
   return res.status(200).json({url})
 })
 router.post('/submit', getUploadMiddleware(), createKYC);
+router.post('/create-onchainid/:walletAddress', createOnChainId);
+router.post('/add-trusted-issuer-key/:walletAddress', addTrustedIssuerKeyToIdentity);
 router.post('/identity/status/:walletAddress', getIdentityStatus);
 router.get('/status/:walletAddress', getKYCByWallet);
+
+// New routes for OnChainID and eligibility
+router.get('/identity/details/:walletAddress', getOnChainIdDetails);
+router.get('/eligibility/:walletAddress/:tokenAddress', checkTokenEligibility);
+
 router.get('/test', (req, res) => {
   res.json({ message: 'KYC route is working' });
 });

@@ -126,6 +126,10 @@ const kycSchema = new mongoose.Schema({
     unique: true,
     trim: true
   },
+  onChainId: {
+    type: String,
+    required: false
+  },
   
   // Optional fields for review process
   rejectionReason: {

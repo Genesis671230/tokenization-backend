@@ -1,6 +1,6 @@
 {
   "claimTopicsRegistryImplementation": {
-    "target": "0xFf42b8ee8d17d9392D9fE785276209ED2f6D05fB",
+    "target": "0xb10a497EBf084cAB46E58BeF843F231bE727E303",
     "interface": {
       "fragments": [
         {
@@ -213,7 +213,7 @@
     "fallback": null
   },
   "trustedIssuersRegistryImplementation": {
-    "target": "0xcFf62f9786d613AE9B9023eA564299E0D0c620D6",
+    "target": "0x24183535Ee21B7BDbdC05A960166430499257005",
     "interface": {
       "fragments": [
         {
@@ -657,7 +657,7 @@
     "fallback": null
   },
   "identityRegistryStorageImplementation": {
-    "target": "0xE98121fE9DbCBaf2F6Ea0c3C6A4588Fb4598dFda",
+    "target": "0x24E63EBfcd696d29f0CD4154e4A9829ABa9cA28b",
     "interface": {
       "fragments": [
         {
@@ -1232,7 +1232,7 @@
     "fallback": null
   },
   "identityRegistryImplementation": {
-    "target": "0xc90460CA897Fbdbf537e886F0E06b19BC9DBFd78",
+    "target": "0xb238d9164178327ded688C5CC62018E71F858cb0",
     "interface": {
       "fragments": [
         {
@@ -2010,7 +2010,7 @@
     "fallback": null
   },
   "modularComplianceImplementation": {
-    "target": "0xFe55a01Be6DA5b0C6d36ee0A8D27823B6774E02D",
+    "target": "0x44853b8296684CDE00D026886ddBE17539743478",
     "interface": {
       "fragments": [
         {
@@ -2525,7 +2525,7 @@
     "fallback": null
   },
   "tokenImplementation": {
-    "target": "0xEB32725901Fd45f8793F98c6CB67b273530578A0",
+    "target": "0xF1fe1B2987cDbb2b040D962482003089c4a33567",
     "interface": {
       "fragments": [
         {

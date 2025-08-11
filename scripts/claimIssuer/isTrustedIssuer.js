@@ -1,6 +1,4 @@
-const { ethers } = require('ethers');
-const config = require('../../../config.json');
-const { useRpcProvider } = require('../utils/useRpcProvider');
+
 
 /**
  * Verifies if a claim issuer is trusted by the Trusted Issuers Registry (TIR)

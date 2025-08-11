@@ -11,14 +11,23 @@ async function main() {
   const provider = ethers.provider;
 //   const [deployer, claimIssuer, irAgent, tokenAgent, USER1, USER2, USER3] =
 //     await ethers.getSigners();
-    const [deployer, USER1, USER2, USER3] =
-    await ethers.getSigners();
+const [
+    deployer,
+    CLAIMISSUER,
+    irAgent,
+    tokenAgent,
+    USER1,
+    USER2,
+    USER3,
+    CLAIMISSUER2,
+  ] = await ethers.getSigners();
   // Log addresses to verify accounts
   console.log('Deployer Address:', deployer.address);
   console.log('USER1 Address:', USER1.address);
   console.log('USER2 Address:', USER2.address);
   console.log('USER3 Address:', USER3.address);
-
+  console.log('CLAIMISSUER Address:', CLAIMISSUER.address);
+  console.log('CLAIMISSUER2 Address:', CLAIMISSUER2.address);
     console.log(
         'Deployment started, 30 steps to go!, please wait patiently...'
     );
@@ -66,7 +75,8 @@ async function main() {
         deployer,   
         identityFactory,
         deployer,
-        deployer,
+        CLAIMISSUER,
+        CLAIMISSUER2,
         deployer,
         USER1
     );

@@ -1,6 +1,6 @@
 {
   "identityFactory": {
-    "target": "0x2911E433a390c017591cb078C68a17960fd654ea",
+    "target": "0x68C4c41798f7667cE397db7BCcD7C9Da4EdC2981",
     "interface": {
       "fragments": [
         {
@@ -1013,5 +1013,5 @@
       "type": "function"
     }
   ],
-  "identityFactoryAddress": "0x2911E433a390c017591cb078C68a17960fd654ea"
+  "identityFactoryAddress": "0x68C4c41798f7667cE397db7BCcD7C9Da4EdC2981"
 }

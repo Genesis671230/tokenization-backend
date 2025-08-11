@@ -2,16 +2,31 @@ const { ethers } = require('ethers');
 const {
     contracts: { ClaimIssuer }
 } = require('@onchain-id/solidity');
-const config = require('../../../config.json');
+
 const { useRpcProvider } = require('../utils/useRpcProvider');
 const { addClaim } = require('../claims/add-claim');
 const { CLAIM_TOPICS_OBJ, CLAIM_TOPICS } = require('../claims/claimTopics');
-const { addIssuerToConfig } = require('../../../config/addIssuerToConfig');
 const { getContractAt } = require('../utils/ethers');
+require('dotenv').config();
 
 const SIGN_CLAIM_PURPOSE = 3;
 const ECDSA_KEY_TYPE = 1;
 
+const config = {
+    rpc: 'https://eth-sepolia.g.alchemy.com/v2/NAR07p3fjDxxSkZMETZmz',
+    deployer: {
+        privateKey: process.env.DEPLOYER
+    }
+}
+
+async function addIssuerToConfig(institutionCode, address, privateKey, claimIssuerAddress, claimIssuerAbi) {
+    console.log('Adding issuer to config');
+    console.log('institutionCode:', institutionCode);
+    console.log('address:', address);
+    console.log('privateKey:', privateKey);
+    console.log('claimIssuerAddress:', claimIssuerAddress);
+    console.log('claimIssuerAbi:', claimIssuerAbi);
+}
 /**
  * Function to deploy a ClaimIssuer contract for a specific wallet address
  * and add it to the Trusted Issuers Registry (TIR)
@@ -26,6 +41,8 @@ const ECDSA_KEY_TYPE = 1;
  * @param {*} issuerWallet - The wallet for which to deploy the ClaimIssuer
  * @param {*} institutionCode - [Optional] The institution code to add as a claim to the ClaimIssuer
  */
+
+
 async function deployClaimIssuer(
     TIR = undefined,
     issuerWallet = undefined,
@@ -33,6 +50,8 @@ async function deployClaimIssuer(
     privateKey = undefined,
     institutionCode = undefined
 ) {
+
+
     try {
         if (!deployer) {
             deployer = useRpcProvider(config.rpc, config.deployer.privateKey); // app owner

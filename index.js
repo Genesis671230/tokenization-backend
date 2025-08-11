@@ -13,6 +13,8 @@ const kycRoutes = require('./routes/kyc');
 const serviceRoutes = require('./routes/serviceRoutes');
 const drivingLicenseRoutes = require('./routes/drivingLicenseRoutes');
 const tokenRoutes = require('./routes/tokenRoutes');
+const claimRoutes = require('./routes/claimRoutes');
+const investmentRoutes = require('./routes/investmentRoutes');
 //Setup Express App
 const app = express();
 // Middleware
@@ -40,7 +42,7 @@ const corsOptions = {
   credentials: true, // Optional: Set to true if you need to send cookies or auth headers with the request
 };
 
-app.use(cors(corsOptions));b
+app.use(cors(corsOptions));
 
 //API Routes
 // app.use("/public", express.static("uploads"));
@@ -56,6 +58,9 @@ app.use(
 );
 app.use('/api/v1/kyc', kycRoutes);
 app.use('/api/v1/token', tokenRoutes);
+app.use('/api/v1/claims', claimRoutes);
+app.use('/api/v1/investments', investmentRoutes);
+
 
 app.use("/api/sendWhatsappMessage", (req, res) => {
   sendWhatsappMessage(req.body);
@@ -111,6 +116,6 @@ const server = app.listen(port, () => {
 
 const DATABASE_URL = process.env.DB_URL || "mongodb://127.0.0.1:27017";
 // const DATABASE_URL = 'mongodb://127.0.0.1:27017'
-const DATABASE = process.env.DB || "bank";
+const DATABASE = process.env.DB || "erc3643_saas";
 
 db(DATABASE_URL, DATABASE);

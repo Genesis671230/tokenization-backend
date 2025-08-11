@@ -1,6 +1,7 @@
 const {
     contracts: { Identity, Factory, ImplementationAuthority }
 } = require('@onchain-id/solidity');
+const { ethers } = require('hardhat');
 
 
 const { v4 } = require('uuid');
@@ -18,7 +19,7 @@ async function getOwner(identityFactoryAddress,deployer) {
 
 }
 
-async function deployIdentity(identityFactoryAddress,deployer,userAddress) {
+async function deployIdentity(identityFactoryAddress,userAddress,deployer) {
     const idFactory = new ethers.Contract(identityFactoryAddress, Factory.abi, deployer);
     const identity = await idFactory.createIdentity(userAddress,v4());
     if(identity) {

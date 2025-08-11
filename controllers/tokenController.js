@@ -2,6 +2,7 @@ const { createToken, checkPrefix } = require('../scripts/integration/tokenCreati
 const { deployContractWithProxy } = require('../scripts/integration/Utils/deployHelper');
 const { ethers } = require('ethers');
 const Token = require('../model/schema/token');
+const { getTokenDetails } = require('../scripts/integration/tokenCreation/tokenContractFunctions.js/tokenFunctionalities');
 
 // Check if we're in test mode
 const IS_TEST_MODE = process.env.NODE_ENV === 'test' || 
@@ -223,13 +224,6 @@ exports.createToken = async (req, res) => {
 
     let { claimTopics, claimIissuers, issuerClaims } = claimData;
 
-    if (claimIissuers.length !== issuerClaims.length) {
-      return res.status(400).json({
-        success: false,
-        message: 'Issuer claim mismatch',
-        details: `Please provide: claimIssuer and claimTopics`
-      });
-    }
     if (!Array.isArray(claimTopics)) {
       return res.status(400).json({
         success: false,
@@ -249,17 +243,62 @@ exports.createToken = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Invalid issuerClaim array',
-        details: 'Please provide an array of valid issuerClaim '
+        details: 'Please provide an array of valid issuerClaim(s)'
       });
     }
 
-    claimTopics = claimTopics.map((claimTopic) => ethers.id(claimTopic));
+    const CLAIM_TOPIC_MAP = {
+      "IDENTITY_CLAIM": 0,
+      "KYC_CLAIM": 1,
+      "AML_CLAIM": 2,
+      "ACCREDITED_CLAIM": 3,
+      "VERIFIED": 4
+    };
 
-    issuerClaimsIndArray = issuerClaims.map((issuerClaim) => ethers.id(issuerClaim));
-    issuerClaims = issuerClaimsIndArray.map((issuerClaim) => [issuerClaim]);
+    // Normalize claim topics to numeric codes if provided as labels
+   let claimTopicsIds = claimTopics.map(topic => CLAIM_TOPIC_MAP[topic] ?? topic);
 
+    // Support both flat and nested issuerClaims
+    const isNested = Array.isArray(issuerClaims[0]);
 
+    if (!isNested && claimIissuers.length !== issuerClaims.length) {
+      return res.status(400).json({
+        success: false,
+        message: 'Issuer claim mismatch',
+        details: 'claimIissuers and issuerClaims must have the same length'
+      });
+    }
 
+    if (isNested && claimIissuers.length !== issuerClaims.length) {
+      return res.status(400).json({
+        success: false,
+        message: 'Issuer claim mismatch',
+        details: 'For nested issuerClaims, outer length must match claimIissuers length'
+      });
+    }
+
+    let issuerClaimsIndArray;
+    let issuerClaimsNormalized;
+
+    if (isNested) {
+      issuerClaimsIndArray = issuerClaims.map(inner => inner.map((c) => CLAIM_TOPIC_MAP[c] ?? c));
+      issuerClaimsNormalized = issuerClaimsIndArray;
+    } else {
+      issuerClaimsIndArray = issuerClaims.map((c) => CLAIM_TOPIC_MAP[c] ?? c);
+      issuerClaimsNormalized = issuerClaimsIndArray.map((c) => [c]);
+    }
+
+    // Build hashed topic arrays for DB
+    const TOPIC_LABELS = {
+      0: 'IDENTITY_CLAIM',
+      1: 'KYC_CLAIM',
+      2: 'AML_CLAIM',
+      3: 'ACCREDITED_CLAIM',
+      4: 'VERIFIED'
+    };
+    const toHash = (v) => ethers.id(typeof v === 'string' ? v : (TOPIC_LABELS[v] ?? String(v)));
+    const claimTopicsHashed = claimTopicsIds.map(toHash);
+    const issuerClaimsHashed = issuerClaimsNormalized.map(inner => inner.map(toHash));
 
     // Call the createToken function
     const result = await createTokenFunc(
@@ -272,9 +311,9 @@ exports.createToken = async (req, res) => {
       tokenData.prefix,
       complianceModules,
       complianceSettings,
-      claimTopics,
+      claimTopicsIds,
       claimIissuers,
-      issuerClaims
+      issuerClaimsNormalized
     );
 
      
@@ -299,7 +338,13 @@ exports.createToken = async (req, res) => {
       contractSuite: result.data.contractSuite,
       modules:{
         data:results
-      }
+      },
+      claimTopics,
+      claimTopicsIds,
+      claimTopicsHashed,
+      claimIissuers,
+      issuerClaims: issuerClaimsNormalized,
+      issuerClaimsHashed
     });
 
     // Save token to database
@@ -309,9 +354,12 @@ exports.createToken = async (req, res) => {
       deploymentResult: result.data,
       complianceModules: results,
       claimTopics,
+      claimTopicsIds,
       claimIissuers,
-      issuerClaims,
-      issuerClaimsIndArray
+      issuerClaims: issuerClaimsNormalized,
+      issuerClaimsIndArray,
+      claimTopicsHashed,
+      issuerClaimsHashed
     });
 
     return res.status(201).json({
@@ -362,9 +410,12 @@ const saveTokenToDatabase = async (tokenInfo) => {
       deploymentResult,
       complianceModules,
       claimTopics,
+      claimTopicsIds,
       claimIissuers,
       issuerClaims,
-      issuerClaimsIndArray
+      issuerClaimsIndArray,
+      claimTopicsHashed,
+      issuerClaimsHashed
     } = tokenInfo;
 
     // Process compliance modules
@@ -384,6 +435,7 @@ const saveTokenToDatabase = async (tokenInfo) => {
     const tokenDoc = new Token({
       // Basic Information
       name: tokenData.name,
+      address: deploymentResult.tokenAddress,
       symbol: tokenData.symbol,
       decimals: tokenData.decimals || 18,
       prefix: tokenData.prefix,
@@ -436,10 +488,11 @@ const saveTokenToDatabase = async (tokenInfo) => {
       // Claim Data
       claimData: {
         claimTopics: claimTopics || [],
-        claimTopicsHashed: issuerClaimsIndArray || [],
+        claimTopicsIds: claimTopicsIds || [],
+        claimTopicsHashed: claimTopicsHashed || [],
         claimIssuers: claimIissuers || [],
-        issuerClaims: issuerClaims || [],
-        issuerClaimsHashed: issuerClaimsIndArray || []
+        issuerClaims: issuerClaims || [[]],
+        issuerClaimsHashed: issuerClaimsHashed || [[]]
       },
       
       // Asset Information
@@ -504,6 +557,17 @@ exports.addCompliance = async (req, res) => {
     message: 'Compliance added successfully',
   }); 
 }
+
+exports.getTokenDetails = async (req, res) => {
+  const { tokenAddress } = req.params;
+  const tokenDetails = await getTokenDetails(tokenAddress);
+  console.log("Token details:", tokenDetails);
+  return res.status(200).json({
+    success: true,
+    tokenDetails: tokenDetails
+  });
+}
+
 exports.getToken = async (req, res) => {
   try {
     const { address } = req.query;
@@ -622,7 +686,7 @@ exports.getAllTokens = async (req, res) => {
   try {
     const { 
       page = 1, 
-      limit = 10, 
+      limit = 100, 
       status, 
       ownerAddress, 
       search,
@@ -655,9 +719,22 @@ exports.getAllTokens = async (req, res) => {
 
     const total = await Token.countDocuments(query);
 
+    // const allTokenRegistryData = await Promise.all(tokens.map(async token => {
+    //   if(token.address){
+    //     console.log("Token address:", token.address);
+    //   }
+    //   else{
+    //   }
+      // const tokenDetails = await getTokenDetails(token.address);
+      // console.log("Token details:", tokenDetails);
+      // return {
+      //   token: {...token, ...tokenDetails},
+      // }
+    // }));
+    console.log("Total tokens:", tokens.length);
     res.status(200).json({
       success: true,
-      tokens,
+      tokens: tokens,
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),

@@ -46,6 +46,10 @@ const claimDataSchema = new mongoose.Schema({
     type: String,
     required: false
   }],
+  claimTopicsIds: [{
+    type: Number,
+    required: false
+  }],
   claimTopicsHashed: [{
     type: String,
     required: false,
@@ -56,14 +60,14 @@ const claimDataSchema = new mongoose.Schema({
     required: false,
     match: /^0x[a-fA-F0-9]{40}$/
   }],
-  issuerClaims: [{
-    type: [String],
+  issuerClaims: {
+    type: [[String]],
     required: false
-  }],
-  issuerClaimsHashed: [{
-    type: [String],
+  },
+  issuerClaimsHashed: {
+    type: [[String]],
     required: false
-  }]
+  }
 });
 
 const tokenAgentSchema = new mongoose.Schema({
@@ -163,6 +167,11 @@ const tokenSchema = new mongoose.Schema({
     trim: true,
     uppercase: true,
     maxlength: 100
+  },
+  address: {
+    type: String,
+    required: true,
+    match: /^0x[a-fA-F0-9]{40}$/
   },
   decimals: {
     type: Number,

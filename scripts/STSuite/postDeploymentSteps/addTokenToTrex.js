@@ -16,8 +16,16 @@ async function main() {
     const tokenPrefix = 'MOBSERV11';
 
 
-    const [deployer, iragentdata, tokenagentdata, USER1, USER2, USER3] =
-        await ethers.getSigners();
+    const [
+        deployer,
+        CLAIMISSUER,
+        irAgent,
+        tokenAgent,
+        USER1,
+        USER2,
+        USER3,
+        CLAIMISSUER2,
+      ] = await ethers.getSigners();
    
         const trexFactoryContract = new ethers.Contract(
             trexFactory.target,

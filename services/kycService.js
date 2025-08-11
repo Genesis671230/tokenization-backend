@@ -21,7 +21,8 @@ const createKYC = async (kycData) => {
       idDocumentUrl: kycData?.idDocumentUrl || null,
       addressProofUrl: kycData?.addressProofUrl || null,
       walletAddress: kycData?.walletAddress?.toLowerCase() || '',
-      status: 'PENDING'
+      status: 'PENDING',
+      onChainId: kycData?.onChainId || null
     });
     
     const savedKYC = await kyc.save();

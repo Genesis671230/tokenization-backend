@@ -4,9 +4,9 @@ require('dotenv').config(); // Ensure .env is loaded
 const { ethers } = require('hardhat');
 const fs = require('fs');
 const path = require('path');
-const { deployOnchainIDSuite } = require('../suites/OnchainID');
-const { deployTrexSuite } = require('../suites/TREXSuite');
-const { uploadConfig } = require('../../config/uploadConfiguration');
+// const { deployOnchainIDSuite } = require('../suites/OnchainID');
+// const { deployTrexSuite } = require('../suites/TREXSuite');
+// const { uploadConfig } = require('../../config/uploadConfiguration');
 
 
 const {deployTrexLogicSuite} = require('../suites/TREXSuite');

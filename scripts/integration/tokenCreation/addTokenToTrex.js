@@ -2,6 +2,7 @@ const { ethers } = require('hardhat');
 const {
     abi
 } = require('../../../artifacts/contracts/factory/TREXFactory.sol/TREXFactory.json');
+require('dotenv').config();
 const { initializeBlockchain } = require('../Utils/blockchainSetup');
 
 // Custom error classes for better error handling

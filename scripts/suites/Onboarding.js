@@ -136,6 +136,7 @@ async function deployImplementationAuthority(
     identityFactory,
     iragentdata,
     claimissuerdata,
+    claimissuerdata2,
     userdata
 ) {
     console.log(`[!] Deploying Implementation Authority suite, please wait`);
@@ -216,10 +217,14 @@ async function deployImplementationAuthority(
     );
     console.log(`[✓ 14] Deployed Gateway @ ${await gateway.getAddress()}`);
 
-    const { claimIssuer, claimIssuerContractAddress } = await deployClaimIssuer(
-        deployer,
-        claimissuerdata // Claim Issuer address
-    );
+        const { claimIssuer, claimIssuerContractAddress } = await deployClaimIssuer(
+            deployer,
+            claimissuerdata // Claim Issuer address
+        );
+        const { claimIssuer2, claimIssuerContractAddress2 } = await deployClaimIssuer(
+            deployer,
+            claimissuerdata2 // Claim Issuer address
+        );
     console.log(
         `[✓ 15] Deployed ClaimIssuerContract @ ${await claimIssuer.getAddress()}`
     );
@@ -231,6 +236,9 @@ async function deployImplementationAuthority(
         trexImplementationAuthority,
         gateway,
         claimIssuer,
+        claimIssuerContractAddress,
+        claimIssuer2,
+        claimIssuerContractAddress2,
         trexFactory
     };
 }
@@ -240,6 +248,7 @@ async function deployTrexSuite(
     identityFactory,
     iragentdata,
     claimissuerdata,
+    claimissuerdata2,
     tokenagentdata,
     userdata
 ) {
@@ -256,7 +265,7 @@ async function deployTrexSuite(
 
     console.log(`[!] Invoking deployImplementationAuthority, please wait..`);
 
-    const { trexImplementationAuthority, gateway, claimIssuer, trexFactory } =
+    const { trexImplementationAuthority, gateway, claimIssuer,claimIssuerContractAddress, claimIssuer2, claimIssuerContractAddress2, trexFactory } =
         await deployImplementationAuthority(
             deployer,
             claimTopicsRegistryImplementation,
@@ -268,6 +277,7 @@ async function deployTrexSuite(
             identityFactory,
             iragentdata,
             claimissuerdata,
+            claimissuerdata2,
             userdata
         );
 
@@ -414,6 +424,7 @@ async function deployTrexSuite(
         trexFactoryContractAddress: await trexFactory.getAddress(),
         gatewayContractAddress: await gateway.getAddress(),
         claimIssuerContractAddress: await claimIssuer.getAddress(),
+        claimIssuerContractAddress2: await claimIssuer2.getAddress(),
         tokenLockSmartContract: tokenLockSmartContract
     };
 }

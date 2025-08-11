@@ -1,0 +1,15 @@
+{
+  "network": "sepolia",
+  "issuers": [
+    {
+      "wallet": "0x892855D980DB2897fE6715300e4C5F32A3379811",
+      "contract": "0x02cd21beb0e1e012FEB152793e563a1616E7D522",
+      "topics": [1,2]
+    },
+    {
+      "wallet": "0x2899e38DC6629C1d7F2d1DA9cB0F93582EA22E21",
+      "contract": "0x7e3bD93F19D1A5983b946d5529898b7bEE1e49C0",
+      "topics": [1]
+    }
+  ]
+} 

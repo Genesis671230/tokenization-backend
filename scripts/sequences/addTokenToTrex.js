@@ -6,6 +6,7 @@ const {
 async function addTokenToTrex(
     trexFactoryAddress,
     claimIssuerContract,
+    claimIssuerContract2,
     deployer,
     irAgent,
     tokenAgent,
@@ -59,9 +60,9 @@ async function addTokenToTrex(
                     lockContract: await investmentTokenPlatform.getAddress()
                 },
                 {
-                    claimTopics: [ethers.id('CLAIM_TOPIC')],
-                    issuers: [claimIssuerContract],
-                    issuerClaims: [[ethers.id('CLAIM_TOPIC')]]
+                    claimTopics: [1,2],
+                    issuers: [claimIssuerContract,claimIssuerContract2],
+                    issuerClaims: [[1,2],[1,2]]
                 },
                 {
                     gasPrice: gasPrice + ethers.parseUnits("2", "gwei"),
