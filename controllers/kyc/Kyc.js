@@ -28,6 +28,7 @@ const {
 } = require("../../scripts/integration/idFactoryFunctionalities");
 const { addKey } = require("../../scripts/sequences/addKey");
 const fs = require("fs").promises;
+const complianceService = require('../../services/complianceService');
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -92,7 +93,7 @@ const createOnChainId = async (req, res) => {
       walletAddress,
       signer
     );
-    
+    console.log(response, "here is a response");
     res.status(200).json({
       success: true,
       message: "OnChainID created successfully",
@@ -663,245 +664,20 @@ const checkTokenEligibility = async (req, res) => {
     let { walletAddress, tokenAddress } = req.params;
 
     try {
-      walletAddress = normalizeAddressOrThrow(walletAddress);
-      tokenAddress = normalizeAddressOrThrow(tokenAddress);
+      walletAddress = complianceService.normalizeAddress(walletAddress);
+      tokenAddress = complianceService.normalizeAddress(tokenAddress);
     } catch (addrErr) {
       return res.status(400).json({ success: false, error: addrErr.message });
     }
 
-    // Resolve user's OnChainID via IdentityFactory
-    const identityFactoryMinimalAbi = [
-      "function getIdentity(address _wallet) view returns (address)",
-    ];
-    const factory = new ethers.Contract(
-      identityFactoryAddress,
-      identityFactoryMinimalAbi,
-      provider
-    );
-    const identityAddress = await factory.getIdentity(walletAddress);
-
-    if (identityAddress === ethers.ZeroAddress) {
-      return res.json({
-        success: true,
-        data: {
-          eligible: false,
-          hasIdentity: false,
-          reason: "No OnChainID found",
-          requiredClaims: [],
-          userClaims: [],
-          missingClaims: [],
-          trustedIssuers: [],
-        },
-      });
-    }
-
-    // Verify tokenAddress is a contract
-    const bytecode = await provider.getCode(tokenAddress);
-    if (bytecode === "0x") {
-      return res.status(400).json({
-        success: false,
-        error: "Provided tokenAddress has no bytecode (not a contract)",
-      });
-    }
-
-    // Token -> IdentityRegistry
-    const token = new ethers.Contract(
+    const result = await complianceService.checkEligibility({
+      walletAddress,
       tokenAddress,
-      ["function identityRegistry() view returns (address)"],
-      provider
-    );
-
-    let identityRegistryAddress;
-    try {
-      identityRegistryAddress = await token.identityRegistry();
-    } catch (e) {
-      const isDecodeError =
-        e?.code === "BAD_DATA" ||
-        e?.shortMessage?.includes("could not decode result data");
-      if (isDecodeError) {
-        return res.json({
-          success: true,
-          data: {
-            eligible: false,
-            hasIdentity: true,
-            identityAddress,
-            requiredClaims: [],
-            userClaims: [],
-            missingClaims: [],
-            trustedIssuers: [],
-            reason:
-              "Token does not expose identityRegistry(); cannot evaluate compliance",
-          },
-        });
-      }
-      throw e;
-    }
-
-    if (!identityRegistryAddress || identityRegistryAddress === ethers.ZeroAddress) {
-      return res.json({
-        success: true,
-        data: {
-          eligible: false,
-          hasIdentity: true,
-          identityAddress,
-          requiredClaims: [],
-          userClaims: [],
-          missingClaims: [],
-          trustedIssuers: [],
-          reason: "Token has no IdentityRegistry configured",
-        },
-      });
-    }
-
-    const identityRegistry = new ethers.Contract(
-      identityRegistryAddress,
-      [
-        "function topicsRegistry() view returns (address)",
-        "function issuersRegistry() view returns (address)",
-      ],
-      provider
-    );
-
-    // TTL for cache (ms)
-    const CACHE_TTL_MS = 5 * 60 * 1000;
-    const cacheKey = identityRegistryAddress.toLowerCase();
-    let cached = registryDataCache.get(cacheKey);
-
-    let requiredTopics;
-    let issuerToTopicsObj;
-
-    if (!cached || Date.now() - cached.cachedAt > CACHE_TTL_MS) {
-      // Fetch registries
-      const [topicsRegistryAddress, issuersRegistryAddress] = await Promise.all([
-        identityRegistry.topicsRegistry(),
-        identityRegistry.issuersRegistry(),
-      ]);
-
-      const topicsRegistry = new ethers.Contract(
-        topicsRegistryAddress,
-        ["function getClaimTopics() view returns (uint256[])"],
-        provider
-      );
-
-      const issuersRegistry = new ethers.Contract(
-        issuersRegistryAddress,
-        [
-          "function getTrustedIssuers() view returns (address[])",
-          "function getTrustedIssuerClaimTopics(address issuer) view returns (uint256[])",
-        ],
-        provider
-      );
-
-      // Batch fetch required topics and trusted issuers
-      const [fetchedRequiredTopics, trustedIssuers] = await Promise.all([
-        topicsRegistry.getClaimTopics(),
-        issuersRegistry.getTrustedIssuers(),
-      ]);
-
-      // Build issuer -> topics[] (numbers)
-      const issuerTopicsArrays = await Promise.all(
-        trustedIssuers.map((issuer) =>
-          issuersRegistry.getTrustedIssuerClaimTopics(issuer)
-        )
-      );
-      issuerToTopicsObj = {};
-      trustedIssuers.forEach((issuer, idx) => {
-        issuerToTopicsObj[issuer] = (issuerTopicsArrays[idx] || []).map((t) => t.toString());
-      });
-
-      requiredTopics = fetchedRequiredTopics.map((t) => t.toString());
-
-      // Save to cache
-      registryDataCache.set(cacheKey, {
-        requiredTopics,
-        issuerToTopics: issuerToTopicsObj,
-        cachedAt: Date.now(),
-      });
-    } else {
-      requiredTopics = cached.requiredTopics;
-      issuerToTopicsObj = cached.issuerToTopics;
-    }
-
-    // Identity contract for reading claims
-    const identity = new ethers.Contract(
-      identityAddress,
-      [
-        "function getClaimIdsByTopic(uint256 _topic) view returns (bytes32[])",
-        "function getClaim(bytes32 _claimId) view returns (uint256 topic, uint256 scheme, address issuer, bytes signature, bytes data, string uri)",
-      ],
-      provider
-    );
-
-    const userValidClaims = [];
-    const missingTopics = [];
-
-    // For each required topic, check if user has a claim from a trusted issuer for that topic
-    if(requiredTopics.includes(1)){
-
-      console.log(requiredTopics, "here is a required topics for armani");
-    }
-    for (const requiredTopic of requiredTopics) {
-      let hasValidClaim = false;
-
-      try {
-        const claimIds = await identity.getClaimIdsByTopic(requiredTopic);
-        for (const claimId of claimIds) {
-          try {
-            const claim = await identity.getClaim(claimId);
-            const issuerLower = claim.issuer;
-            const trustedTopicsForIssuer = issuerToTopicsObj[issuerLower] || [];
-
-            if (trustedTopicsForIssuer.includes(Number(requiredTopic))) {
-              hasValidClaim = true;
-              userValidClaims.push({
-                topic: (requiredTopic),
-                topicName: getTopicName(Number(requiredTopic)),
-                issuer: claim.issuer,
-                claimId: claimId,
-              });
-              break;
-            }
-          } catch (claimError) {
-            console.log(`Error checking claim ${claimId}:`, claimError.message);
-          }
-        }
-      } catch (topicError) {
-        console.log(`Error getting claims for topic ${requiredTopic}:`, topicError.message);
-      }
-
-      if (!hasValidClaim) {
-        missingTopics.push({
-          topic: (requiredTopic),
-          topicName: getTopicName(Number(requiredTopic)),
-        });
-      }
-    }
-
-    const eligible = missingTopics.length === 0;
-
-    // Return trusted issuers with their topics to help client show options
-    const trustedIssuersList = Object.entries(issuerToTopicsObj).map(
-      ([address, topics]) => ({ address, topics })
-    );
-
-    return res.json({
-      success: true,
-      data: {
-        eligible,
-        hasIdentity: true,
-        identityAddress,
-        requiredClaims: requiredTopics.map((t) => ({
-          topic: (t),
-          topicName: getTopicName(Number(t)),
-        })),
-        userClaims: userValidClaims,
-        missingClaims: missingTopics,
-        trustedIssuers: trustedIssuersList,
-        reason: eligible
-          ? "All requirements met"
-          : `Missing required claims: ${missingTopics.map((t) => t.topicName).join(", ")}`,
-      },
+      provider,
+      identityFactoryAddress
     });
+
+    return res.status(result.success ? 200 : 400).json(result);
   } catch (error) {
     console.error("Check token eligibility error:", error);
     return res.status(500).json({
