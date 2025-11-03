@@ -77,6 +77,7 @@ import "../proxy/TrustedIssuersRegistryProxy.sol";
 import "../proxy/ModularComplianceProxy.sol";
 import "./ITREXFactory.sol";
 import "@onchain-id/solidity/contracts/factory/IIdFactory.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 
 
 //added lockContract in ITREXFactory and here as well to accomplish the wallet to contract transfer logic
@@ -106,8 +107,21 @@ contract TREXFactory is ITREXFactory, Ownable {
     function deployTREXSuite(string memory _salt, TokenDetails calldata _tokenDetails, ClaimDetails calldata
         _claimDetails)
     external override onlyOwner {
-        require(tokenDeployed[_salt] == address(0)
-        , "token already deployed");
+        // Validate salt
+        require(bytes(_salt).length > 0, "salt cannot be empty");
+        require(bytes(_salt).length <= 64, "salt too long");
+        require(tokenDeployed[_salt] == address(0), "token already deployed");
+
+        // Validate critical addresses
+        require(_tokenDetails.owner != address(0), "owner cannot be zero address");
+        require(_tokenDetails.ONCHAINID != address(0), "onchainID cannot be zero address");
+
+        // Validate token details
+        require(bytes(_tokenDetails.name).length > 0, "token name required");
+        require(bytes(_tokenDetails.symbol).length > 0, "token symbol required");
+        require(_tokenDetails.decimals <= 18, "decimals must be <= 18");
+
+        // Validate array lengths
         require((_claimDetails.issuers).length == (_claimDetails.issuerClaims).length
         , "claim pattern not valid");
         require((_claimDetails.issuers).length <= 5
@@ -150,27 +164,42 @@ contract TREXFactory is ITREXFactory, Ownable {
             address _tokenID = IIdFactory(_idFactory).createTokenIdentity(address(token), _tokenDetails.owner, _salt);
             token.setOnchainID(_tokenID);
         }
-        for (uint256 i = 0; i < (_claimDetails.claimTopics).length; i++) {
+
+        // Cache array lengths for gas optimization
+        uint256 claimTopicsLength = (_claimDetails.claimTopics).length;
+        uint256 issuersLength = (_claimDetails.issuers).length;
+        uint256 irAgentsLength = (_tokenDetails.irAgents).length;
+        uint256 tokenAgentsLength = (_tokenDetails.tokenAgents).length;
+        uint256 complianceModulesLength = (_tokenDetails.complianceModules).length;
+        uint256 complianceSettingsLength = (_tokenDetails.complianceSettings).length;
+
+        // Optimized loops with unchecked arithmetic
+        for (uint256 i = 0; i < claimTopicsLength;) {
             ctr.addClaimTopic(_claimDetails.claimTopics[i]);
+            unchecked { ++i; }
         }
-        for (uint256 i = 0; i < (_claimDetails.issuers).length; i++) {
+        for (uint256 i = 0; i < issuersLength;) {
             tir.addTrustedIssuer(IClaimIssuer((_claimDetails).issuers[i]), _claimDetails.issuerClaims[i]);
+            unchecked { ++i; }
         }
         irs.bindIdentityRegistry(address(ir));
         AgentRole(address(ir)).addAgent(address(token));
-        for (uint256 i = 0; i < (_tokenDetails.irAgents).length; i++) {
+        for (uint256 i = 0; i < irAgentsLength;) {
             AgentRole(address(ir)).addAgent(_tokenDetails.irAgents[i]);
+            unchecked { ++i; }
         }
-        for (uint256 i = 0; i < (_tokenDetails.tokenAgents).length; i++) {
+        for (uint256 i = 0; i < tokenAgentsLength;) {
             AgentRole(address(token)).addAgent(_tokenDetails.tokenAgents[i]);
+            unchecked { ++i; }
         }
-        for (uint256 i = 0; i < (_tokenDetails.complianceModules).length; i++) {
+        for (uint256 i = 0; i < complianceModulesLength;) {
             if (!mc.isModuleBound(_tokenDetails.complianceModules[i])) {
                 mc.addModule(_tokenDetails.complianceModules[i]);
             }
-            if (i < (_tokenDetails.complianceSettings).length) {
+            if (i < complianceSettingsLength) {
                 mc.callModuleFunction(_tokenDetails.complianceSettings[i], _tokenDetails.complianceModules[i]);
             }
+            unchecked { ++i; }
         }
         tokenDeployed[_salt] = address(token);
         (Ownable(address(token))).transferOwnership(_tokenDetails.owner);

@@ -74,27 +74,29 @@ exports.createOrder = catchAsync(async (req, res, next) => {
     return next(new AppError('Token not found', 404));
   }
 
-  // Get SPV information
-  // const spv = await SPV.findById(token.spvId||'spv_1');
-  // if (!spv) {
-  //   return next(new AppError('Token issuer (SPV) not found', 404));
-  // }
+  // Get SPV information (if token has spvId field)
+  if (token.spvId) {
+    const spv = await SPV.findById(token.spvId);
+    if (!spv) {
+      return next(new AppError('Token issuer (SPV) not found', 404));
+    }
 
-  // Check SPV validity for token issuance
-  // const spvValidation = spv.isValidForTokenIssuance();
-  // if (!spvValidation.valid) {
-  //   await AuditLog.createEntry({
-  //     action: 'ORDER_CREATE',
-  //     actor: { type: 'investor', wallet_address: normalizedWallet },
-  //     entity: { type: 'order', id: 'failed', description: 'SPV validation failed' },
-  //     request_id: requestId,
-  //     result: 'failure',
-  //     error_code: 'SPV_INVALID',
-  //     error_message: `SPV not valid for token issuance: ${JSON.stringify(spvValidation.reasons)}`,
-  //     regulatory_event: true
-  //   });
-  //   return next(new AppError('Token issuer is not authorized for token issuance', 400));
-  // }
+    // Check SPV validity for token issuance
+    const spvValidation = spv.isValidForTokenIssuance();
+    if (!spvValidation.valid) {
+      await AuditLog.createEntry({
+        action: 'ORDER_CREATE',
+        actor: { type: 'investor', wallet_address: normalizedWallet },
+        entity: { type: 'order', id: 'failed', description: 'SPV validation failed' },
+        request_id: requestId,
+        result: 'failure',
+        error_code: 'SPV_INVALID',
+        error_message: `SPV not valid for token issuance: ${JSON.stringify(spvValidation.reasons)}`,
+        regulatory_event: true
+      });
+      return next(new AppError('Token issuer is not authorized for token issuance', 400));
+    }
+  }
 
   // Check eligibility
   const eligibilityResult = await checkTokenEligibility(normalizedWallet, normalizedToken);
