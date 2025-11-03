@@ -31,7 +31,7 @@
     "@nomicfoundation/hardhat-verify": "^2.0.14",
     "@onchain-id/identity-sdk": "^1.7.1",
     "@onchain-id/solidity": "2.2.1",
-    "@openzeppelin/contracts": "^4.8.3",
+    "@openzeppelin/contracts": "^4.9.6",
     "@openzeppelin/hardhat-upgrades": "^3.9.1",
     "@sendgrid/mail": "^8.1.3",
     "@tokenysolutions/t-rex": "^4.1.4",

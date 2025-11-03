@@ -6,8 +6,19 @@ class TokenService {
     this.contractService = contractService;
   }
 
-  async createToken(tokenDetails, ownerWalletAddress) {
+  async createToken(tokenDetails, claimDetails, ownerWalletAddress) {
     try {
+      // Validate required parameters
+      if (!tokenDetails) {
+        throw new Error('tokenDetails is required');
+      }
+      if (!claimDetails) {
+        throw new Error('claimDetails is required');
+      }
+      if (!ownerWalletAddress) {
+        throw new Error('ownerWalletAddress is required');
+      }
+
       const user = await prisma.user.findUnique({
         where: { walletAddress: ownerWalletAddress }
       });
